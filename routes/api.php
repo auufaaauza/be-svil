@@ -127,6 +127,7 @@ Route::prefix('v1')->group(function () {
         Route::middleware('role:teacher,admin')->group(function () {
             Route::post('learning-modules', [LearningModuleController::class, 'store']);
             Route::put('learning-modules/{module}/activate', [LearningModuleController::class, 'activate']);
+            Route::delete('learning-modules/{module}/activate', [LearningModuleController::class, 'deactivate']);
             Route::post('roster/generate', [StudentAccountController::class, 'generate']);
             Route::put('groups/{group}', [SchoolOperationsController::class, 'group']);
             Route::put('learning-modules/{module}/video', [SchoolOperationsController::class, 'moduleVideo']);

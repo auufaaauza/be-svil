@@ -29,6 +29,9 @@ class GroupWorkController extends Controller
         abort_if($request->user()->role === Role::Student && $module->status !== 'published' && ! $work, 403);
 
         abort_unless($module->availableIn($group->classroom_id), 403);
+        if ($request->user()->role === Role::Student) {
+            abort_unless($module->activeClassrooms()->where('classrooms.id', $group->classroom_id)->exists(), 403);
+        }
         $content = $module->contentFor($group->classroom_id);
 
         return response()->json(['data' => $work?->summary(), 'fields' => LkpdPages::fields($module, $work, $group->classroom_id), 'module' => [...$module->mediaFor($group->classroom_id), 'pageSize' => LkpdPages::size($work ?? $module), 'title' => $content['title'], 'instructions' => $content['instructions'], 'version' => $work?->module_version ?? $module->version], 'rubrics' => LkpdSchema::rubrics(), 'guidance' => LkpdSchema::guidance()]);
@@ -36,6 +39,11 @@ class GroupWorkController extends Controller
 
     public function store(SaveGroupWorkRequest $request, LearningGroup $group, int $topic): JsonResponse
     {
+        if ($request->user()->role === Role::Student) {
+            $module = LearningModule::where('topic', $topic)->firstOrFail();
+            abort_unless($module->status === 'published' && $module->availableIn($group->classroom_id) && $module->activeClassrooms()->where('classrooms.id', $group->classroom_id)->exists(), 403);
+        }
+
         $work = DB::transaction(function () use ($request, $group, $topic) {
             Classroom::whereKey($group->classroom_id)->lockForUpdate()->firstOrFail();
             LearningGroup::whereKey($group->id)->lockForUpdate()->firstOrFail();

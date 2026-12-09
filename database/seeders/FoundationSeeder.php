@@ -42,6 +42,10 @@ class FoundationSeeder extends Seeder
                 throw new RuntimeException('Impor LKPD awal gagal. Data dasar tidak disimpan.');
             }
 
+            if ($classroom->wasRecentlyCreated) {
+                $classroom->activatePublishedLearningModules();
+            }
+
             if (! $classroom->active_lkpd_id) {
                 $module = LearningModule::query()
                     ->whereNull('classroom_id')

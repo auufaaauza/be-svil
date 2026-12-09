@@ -50,6 +50,9 @@ class TestingSeeder extends Seeder
             if (Artisan::call('svil:import-lkpd', ['--by' => $admin->email, '--no-interaction' => true]) !== 0) {
                 throw new RuntimeException('Impor LKPD awal gagal.');
             }
+            if ($class->wasRecentlyCreated) {
+                $class->activatePublishedLearningModules();
+            }
             $module = LearningModule::where('topic', 0)->where('status', 'published')->firstOrFail();
             if (! $class->active_lkpd_id) {
                 $class->forceFill(['active_lkpd_id' => $module->id])->save();

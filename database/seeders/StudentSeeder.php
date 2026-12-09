@@ -64,6 +64,9 @@ class StudentSeeder extends Seeder
             if ($teacher) {
                 $this->attachToClassroom($classroom, $teacher);
             }
+            if ($classroom->wasRecentlyCreated) {
+                $classroom->activatePublishedLearningModules();
+            }
             if (! $classroom->active_lkpd_id) {
                 $module = LearningModule::whereNull('classroom_id')->where('topic', 0)->where('status', 'published')->first();
                 if ($module) {

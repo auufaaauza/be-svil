@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class Classroom extends Model
@@ -25,6 +26,10 @@ class Classroom extends Model
         static::creating(function (Classroom $classroom): void {
             $classroom->join_code ??= Str::upper(Str::random(12));
         });
+
+        static::created(function (Classroom $classroom): void {
+            $classroom->activatePublishedLearningModules();
+        });
     }
 
     public function school(): BelongsTo
@@ -35,6 +40,30 @@ class Classroom extends Model
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class)->wherePivot('is_active', true)->withPivot('is_active')->withTimestamps();
+    }
+
+    public function activeLearningModules(): BelongsToMany
+    {
+        return $this->belongsToMany(LearningModule::class, 'classroom_active_learning_modules')->withTimestamps();
+    }
+
+    public function activatePublishedLearningModules(): void
+    {
+        $moduleIds = LearningModule::query()
+            ->where('status', 'published')
+            ->where(fn ($query) => $query->whereNull('classroom_id')->orWhere('classroom_id', $this->id))
+            ->orderBy('topic')
+            ->pluck('id');
+
+        if ($moduleIds->isEmpty()) {
+            return;
+        }
+
+        $this->activeLearningModules()->syncWithoutDetaching($moduleIds->all());
+
+        if (! $this->active_lkpd_id) {
+            $this->forceFill(['active_lkpd_id' => $moduleIds->first()])->saveQuietly();
+        }
     }
 
     public function learningGroups(): HasMany

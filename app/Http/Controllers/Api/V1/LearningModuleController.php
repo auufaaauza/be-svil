@@ -50,11 +50,26 @@ class LearningModuleController extends Controller
             abort_unless($request->user()->canAccessClassroom($class), 403);
         }
 
-        return LearningModuleResource::collection(LearningModule::with(['uploader', 'editor'])
+        $query = LearningModule::with(['uploader', 'editor'])
             ->visibleTo($request->user())
             ->when($class, fn ($q) => $q->where(fn ($q) => $q->whereNull('classroom_id')->orWhere('classroom_id', $class)))
-            ->when($request->user()->role === Role::Student, fn ($q) => $q->where('status', 'published')->when(! $request->user()->canUseSvil(), fn ($q) => $q->whereRaw('1=0')))
-            ->orderBy('topic')->paginate(20));
+            ->when($class, fn ($q) => $q->withExists(['activeClassrooms as active_for_class' => fn ($relation) => $relation->where('classrooms.id', $class)]));
+
+        if ($request->user()->role === Role::Student) {
+            $query->where('status', 'published')
+                ->whereHas('activeClassrooms', function ($relation) use ($class, $request): void {
+                    if ($class) {
+                        $relation->where('classrooms.id', $class);
+                    } else {
+                        $relation->whereIn('classrooms.id', $request->user()->accessibleClassrooms()->select('classrooms.id'));
+                    }
+                });
+            if (! $request->user()->canUseSvil()) {
+                $query->whereRaw('1=0');
+            }
+        }
+
+        return LearningModuleResource::collection($query->orderBy('topic')->paginate(20));
     }
 
     public function show(Request $request, LearningModule $module): LearningModuleResource
@@ -62,6 +77,10 @@ class LearningModuleController extends Controller
         abort_unless($module->canView($request->user()), 403);
         if ($request->filled('classroom_id')) {
             abort_unless($request->user()->canAccessClassroom($request->integer('classroom_id')) && $module->availableIn($request->integer('classroom_id')), 403);
+        }
+        if ($request->user()->role === Role::Student) {
+            $class = $request->integer('classroom_id') ?: $request->user()->accessibleClassrooms()->value('classrooms.id');
+            abort_unless($class && $module->availableIn((int) $class) && $module->activeClassrooms()->where('classrooms.id', $class)->exists(), 403);
         }
 
         return new LearningModuleResource($module->load(['uploader', 'editor']));
@@ -123,9 +142,41 @@ class LearningModuleController extends Controller
         $class = $request->integer('classroom_id');
         abort_unless($request->user()->canAccessClassroom($class) && $module->availableIn($class), 403);
         abort_unless($module->status === 'published', 422, 'Terbitkan LKPD sebelum menjadikannya kegiatan aktif.');
-        Classroom::whereKey($class)->update(['active_lkpd_id' => $module->id]);
+        DB::transaction(function () use ($class, $module): void {
+            $now = now();
+            DB::table('classroom_active_learning_modules')->updateOrInsert(
+                ['classroom_id' => $class, 'learning_module_id' => $module->id],
+                ['created_at' => $now, 'updated_at' => $now],
+            );
+            Classroom::whereKey($class)->update(['active_lkpd_id' => $module->id]);
+        });
 
-        return response()->json(['message' => 'LKPD aktif kelas sudah diperbarui.', 'data' => ['module_id' => $module->id]]);
+        return response()->json(['message' => 'LKPD berhasil diaktifkan untuk siswa.', 'data' => ['module_id' => $module->id, 'active' => true]]);
+    }
+
+    public function deactivate(Request $request, LearningModule $module): JsonResponse
+    {
+        $request->validate(['classroom_id' => ['required', 'integer', 'exists:classrooms,id']]);
+        $class = $request->integer('classroom_id');
+        abort_unless($request->user()->canAccessClassroom($class) && $module->availableIn($class), 403);
+
+        DB::transaction(function () use ($class, $module): void {
+            DB::table('classroom_active_learning_modules')
+                ->where('classroom_id', $class)
+                ->where('learning_module_id', $module->id)
+                ->delete();
+
+            if ((int) Classroom::whereKey($class)->value('active_lkpd_id') === $module->id) {
+                $fallback = DB::table('classroom_active_learning_modules')
+                    ->join('learning_modules', 'learning_modules.id', '=', 'classroom_active_learning_modules.learning_module_id')
+                    ->where('classroom_active_learning_modules.classroom_id', $class)
+                    ->orderBy('learning_modules.topic')
+                    ->value('classroom_active_learning_modules.learning_module_id');
+                Classroom::whereKey($class)->update(['active_lkpd_id' => $fallback]);
+            }
+        });
+
+        return response()->json(['message' => 'LKPD dinonaktifkan untuk siswa.', 'data' => ['module_id' => $module->id, 'active' => false]]);
     }
 
     public function videoInfo(Request $r, int $topic): JsonResponse
@@ -133,6 +184,9 @@ class LearningModuleController extends Controller
         $r->validate(['classroom_id' => ['required', 'integer', Rule::in($r->user()->accessibleClassrooms()->pluck('id')->all())]]);
         $module = LearningModule::where('topic', $topic)->firstOrFail();
         abort_unless($r->user()->canUseSvil() && $module->canView($r->user()) && $module->availableIn($r->integer('classroom_id')), 403);
+        if ($r->user()->role === Role::Student) {
+            abort_unless($module->activeClassrooms()->where('classrooms.id', $r->integer('classroom_id'))->exists(), 403);
+        }
 
         return response()->json(['data' => ['title' => $module->title, ...$module->mediaFor($r->integer('classroom_id'))]]);
     }
