@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\Assignment;
 use App\Models\Classroom;
 use App\Models\Course;
 use App\Models\CourseChapter;
@@ -10,7 +9,6 @@ use App\Models\CourseLesson;
 use App\Models\GroupWork;
 use App\Models\LearningGroup;
 use App\Models\LearningModule;
-use App\Models\Material;
 use App\Models\School;
 use App\Models\User;
 use App\Models\WordwallGrade;
@@ -26,7 +24,7 @@ class TestingSeeder extends Seeder
     public function run(): void
     {
         DB::transaction(function (): void {
-            $school = School::firstOrCreate(['code' => 'SVIL-DEMO'], ['name' => 'Madrasah Demo SVIL (Pengujian)']);
+            $school = School::firstOrCreate(['code' => 'SVIL-DEMO'], ['name' => 'MIN 2 Garut']);
             $class = Classroom::firstOrNew(['school_id' => $school->id, 'name' => 'Kelas V Demo', 'academic_year' => '2026/2027']);
             if (! $class->exists) {
                 if (Classroom::where('join_code', 'SVILTEST2026')->exists()) {
@@ -37,7 +35,7 @@ class TestingSeeder extends Seeder
             }
 
             $admin = $this->account('admin', 'admin@gmail.com', 'Administrator SVIL', Role::Admin, 'admin123', null);
-            $teacher = $this->account('guru1', 'guru@gmail.com', 'Guru Demo', Role::Teacher, 'guru123', $school->id);
+            $teacher = $this->account('guru1', 'guru@gmail.com', 'Guru MIN 2 Garut', Role::Teacher, 'guru123', $school->id);
             $students = collect(range(1, 5))->map(fn (int $n): User => $this->account('siswa'.$n, 'siswa'.$n.'@gmail.com', 'Siswa '.$n, Role::Student, StudentAccounts::DEFAULT_PASSWORD, $school->id));
             $class->users()->syncWithoutDetaching([$teacher->id, ...$students->pluck('id')->all()]);
             $groups = collect([1, 2])->map(fn (int $n): LearningGroup => LearningGroup::firstOrCreate(['classroom_id' => $class->id, 'name' => 'Kelompok Demo '.$n]));
@@ -59,9 +57,7 @@ class TestingSeeder extends Seeder
 
             $course = Course::firstOrCreate(['classroom_id' => $class->id, 'title' => 'IPAS Demo'], ['subject' => 'IPAS', 'semester' => 'genap', 'method' => 'svil', 'description' => 'Data contoh untuk menguji fitur. Bukan hasil penelitian.', 'status' => 'published', 'created_by' => $teacher->id, 'updated_by' => $teacher->id]);
             $chapter = CourseChapter::firstOrCreate(['course_id' => $course->id, 'title' => 'Mengenal Indonesia'], ['position' => 1]);
-            $lesson = CourseLesson::firstOrCreate(['course_id' => $course->id, 'course_chapter_id' => $chapter->id, 'title' => 'Pertemuan Demo: Peta dan Laut'], ['objective' => 'Menguji akses materi, tugas, absen, dan LKPD.', 'position' => 1, 'scheduled_on' => now()->toDateString(), 'mode' => 'blended', 'status' => 'open']);
-            Material::firstOrCreate(['classroom_id' => $class->id, 'title' => 'Materi Demo: Indonesia Negara Kepulauan'], ['teacher_id' => $teacher->id, 'updated_by' => $teacher->id, 'course_lesson_id' => $lesson->id, 'content' => 'Indonesia terdiri dari banyak pulau yang dihubungkan oleh laut. Amati lingkunganmu dan diskusikan cara merawatnya. Materi ini adalah contoh pengujian; sumber LKPD utama tersedia pada menu LKPD.', 'topic' => 0, 'subject' => 'IPAS', 'kind' => 'material', 'status' => 'published']);
-            Assignment::firstOrCreate(['classroom_id' => $class->id, 'title' => 'Tugas Demo: Pengamatan Lingkungan'], ['course_lesson_id' => $lesson->id, 'created_by' => $teacher->id, 'instructions' => 'Tuliskan tiga hal yang kamu amati di lingkungan sekitar dan satu tindakan untuk merawatnya. Ini tugas contoh pengujian.', 'kind' => 'task', 'submission_mode' => 'individual', 'status' => 'published', 'allow_late' => true, 'max_score' => 100]);
+            $lesson = CourseLesson::firstOrCreate(['course_id' => $course->id, 'course_chapter_id' => $chapter->id, 'title' => 'Pertemuan Demo: Peta dan Laut'], ['objective' => 'Contoh pertemuan untuk tampilan kehadiran dan LKPD.', 'position' => 1, 'scheduled_on' => now()->toDateString(), 'mode' => 'blended', 'status' => 'open']);
             foreach ($students as $index => $student) {
                 if (! DB::table('lesson_attendances')->where('course_lesson_id', $lesson->id)->where('student_id', $student->id)->exists()) {
                     DB::table('lesson_attendances')->insert(['course_lesson_id' => $lesson->id, 'student_id' => $student->id, 'status' => $index === 4 ? 'excused' : 'present', 'evidence' => 'Contoh absen pengujian, bukan data penelitian.', 'recorded_by' => $teacher->id, 'version' => 1, 'created_at' => now(), 'updated_at' => now()]);
@@ -78,7 +74,7 @@ class TestingSeeder extends Seeder
                 $work = GroupWork::create(['learning_group_id' => $gradedGroup->id, 'topic' => $module->topic, 'answers' => collect($fields)->mapWithKeys(fn (array $field): array => [$field['key'] => '[Contoh pengujian] Jawaban kelompok untuk '.$field['label']])->all(), 'status' => 'reviewed', 'version' => 1, 'feedback' => 'Contoh nilai 85 untuk menguji tampilan. Bukan hasil penelitian.', 'score' => 85, 'reviewed_by' => $teacher->id, 'submitted_at' => now(), 'reviewed_at' => now(), 'schema_snapshot' => $fields, 'module_version' => $module->version, 'page_size' => $module->page_size, 'member_ids' => $gradedGroup->users()->pluck('users.id')->all(), 'page_submissions' => $pages]);
                 $work->recordRevision($teacher);
             }
-            $this->command?->info('Data demo siap. Kode kelas: '.$class->join_code.'. Akun admin, guru1, siswa1–siswa5 memakai kredensial pengujian.');
+            $this->command?->info('Data demo siap. Akun admin, guru1, siswa1–siswa5 memakai kredensial pengujian.');
         });
     }
 

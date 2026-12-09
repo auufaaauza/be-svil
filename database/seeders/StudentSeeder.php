@@ -28,7 +28,7 @@ class StudentSeeder extends Seeder
             if ($teacher && ! $teacher->school_id) {
                 throw new RuntimeException('Tetapkan sekolah untuk guru demo sebelum menjalankan StudentSeeder.');
             }
-            $school = $teacher?->school ?? School::firstOrCreate(['code' => 'SVIL-DEMO'], ['name' => 'Madrasah Demo SVIL (Pengujian)']);
+            $school = $teacher?->school ?? School::firstOrCreate(['code' => 'SVIL-DEMO'], ['name' => 'MIN 2 Garut']);
             $classroom = Classroom::firstOrNew(['school_id' => $school->id, 'name' => 'Kelas V Demo', 'academic_year' => '2026/2027']);
             if (! $classroom->exists) {
                 if (Classroom::where('join_code', 'SVILTEST2026')->exists()) {
@@ -74,7 +74,7 @@ class StudentSeeder extends Seeder
             return $classroom;
         });
 
-        $this->command?->info('Lima akun siswa tersedia di '.$classroom->name.'. Kode kelas: '.$classroom->join_code);
+        $this->command?->info('Lima akun siswa tersedia di '.$classroom->name.'. Siswa baru dapat mendaftar dengan memilih sekolah dan kelas.');
         $this->command?->info('Akun baru: siswa1–siswa5 / siswa1@gmail.com–siswa5@gmail.com / '.StudentAccounts::DEFAULT_PASSWORD);
         $this->command?->info('Password, profil dan status akun yang sudah ada tetap dipertahankan.');
     }

@@ -10,13 +10,21 @@ Laravel hanya melayani JSON API /api/v1 dan berkas privat. Next.js meneruskan /a
 
 Jalankan npm run dev di ../fe-svill, lalu buka http://127.0.0.1:3000. Database lokal svil_app dan pengujian svil_app_testing menggunakan pengguna MySQL terpisah. Kredensial ada pada .env/.env.testing yang diabaikan Git.
 
-Admin awal: username **admin** atau email **admin@gmail.com**, password **admin123** sesuai permintaan. DatabaseSeeder memanggil AdminSeeder untuk membuat admin pertama; tidak membuat siswa, guru, kelas, materi atau jawaban contoh. Jika admin sudah ada, password/profil/statusnya dipertahankan. Konflik username/email dengan akun non-admin menghentikan seeder tanpa mengubah akun tersebut.
+Seeder default menyiapkan admin, sekolah **MIN 2 Garut**, kelas demo, akun guru, dan empat LKPD melalui FoundationSeeder. Pada `APP_ENV=local` atau `testing`, DatabaseSeeder juga menjalankan TestingSeeder untuk lima siswa, kelompok, contoh absen, jawaban LKPD, dan nilai Wordwall. Lingkungan production tidak menjalankan data uji. FoundationSeeder mempertahankan password akun yang sudah ada.
 
-Untuk production yang belum memiliki admin, unggah database/seeders/AdminSeeder.php lalu jalankan dari folder backend:
+Untuk bootstrap production, pastikan `.env` memakai `APP_ENV=production`, lalu jalankan dari folder backend:
 
-    php artisan db:seed --class=AdminSeeder --force --no-interaction
+    php artisan db:seed --force --no-interaction
 
-Jika DatabaseSeeder.php juga telah diperbarui, php artisan db:seed --force --no-interaction melakukan bootstrap yang sama. Perintah tidak meminta konfirmasi interaktif, sehingga dapat digunakan ketika proc_open dibatasi hosting. Setelah masuk, kata sandi dapat diganti melalui pengaturan akun.
+Perintah tersebut menjalankan FoundationSeeder saja pada production: admin, MIN 2 Garut, kelas demo, akun guru, dan empat LKPD. TestingSeeder tidak dipanggil. Perintah tidak meminta konfirmasi interaktif, sehingga dapat digunakan ketika `proc_open` dibatasi hosting.
+
+Untuk menyiapkan akun demo, sekolah/kelas/guru, dan empat LKPD pada database survei baru, gunakan seeder dasar:
+
+```bash
+php artisan db:seed --class=FoundationSeeder --force --no-interaction
+```
+
+Seeder membuat admin jika belum tersedia, sekolah **MIN 2 Garut**, kelas `Kelas V Demo`, dan akun guru `guru1` / `guru@gmail.com` dengan password awal `guru123`. Guru ditautkan ke sekolah dan kelas tersebut. Password akun yang sudah ada dipertahankan. Pendaftaran siswa tidak meminta Gmail; username dipakai untuk masuk, lalu siswa memilih sekolah dan kelas.
 
 ## Data pengujian lengkap
 
@@ -28,13 +36,13 @@ composer dump-autoload --optimize --no-interaction
 php artisan db:seed --class=StudentSeeder --force --no-interaction
 ```
 
-StudentSeeder membuat `siswa1@gmail.com` sampai `siswa5@gmail.com`, username `siswa1` sampai `siswa5`, dengan password awal `siswa123`. Akun masuk ke **Kelas V Demo**, tahun ajaran 2026/2027, dengan kode awal **SVILTEST2026**. Siswa1–siswa3 berada di Kelompok Demo 1, siswa4–siswa5 di Kelompok Demo 2. Jika guru `guru1` atau `guru@gmail.com` tersedia, kelas demo memakai sekolah guru tersebut dan guru ditambahkan sebagai pengajar tanpa mengubah akun atau penugasan kelas lamanya. Jika belum ada guru, sekolah demo dibuat terlebih dahulu. LKPD global topik pertama yang sudah terbit dipilih sebagai LKPD aktif jika kelas belum memilikinya; impor LKPD tetap dijalankan terpisah melalui perintah di bawah.
+StudentSeeder membuat `siswa1@gmail.com` sampai `siswa5@gmail.com`, username `siswa1` sampai `siswa5`, dengan password awal `siswa123`. Akun masuk ke **Kelas V Demo**, tahun ajaran 2026/2027. Siswa1–siswa3 berada di Kelompok Demo 1, siswa4–siswa5 di Kelompok Demo 2. Jika guru `guru1` atau `guru@gmail.com` tersedia, kelas demo memakai sekolah guru tersebut dan guru ditambahkan sebagai pengajar tanpa mengubah akun atau penugasan kelas lamanya. Jika belum ada guru, sekolah demo dibuat terlebih dahulu. LKPD global topik pertama yang sudah terbit dipilih sebagai LKPD aktif jika kelas belum memilikinya; impor LKPD tetap dijalankan terpisah melalui perintah di bawah.
 
-Seeder siswa tidak mengatur ulang password, profil, status akun, keanggotaan nonaktif, jawaban, atau nilai yang sudah ada. Kode kelas yang sudah tersedia dipertahankan dan dicetak pada terminal. Konflik identitas, sekolah, kode kelas, atau kelas/kelompok demo yang sudah diarsipkan membatalkan seluruh transaksi. `DatabaseSeeder` tetap hanya melakukan bootstrap admin; penambahan siswa dilakukan secara eksplisit dengan perintah di atas.
+Seeder siswa tidak mengatur ulang password, profil, status akun, keanggotaan nonaktif, jawaban, atau nilai yang sudah ada. Konflik identitas, sekolah, atau kelas/kelompok demo yang sudah diarsipkan membatalkan seluruh transaksi. DatabaseSeeder menambahkan data penuh TestingSeeder otomatis hanya di `local` dan `testing`; production hanya menjalankan FoundationSeeder.
 
-Jalankan `php artisan db:seed --class=TestingSeeder --no-interaction` untuk kelas demo berkode `SVILTEST2026`, dua kelompok, empat LKPD UPDATE, materi, tugas, absen dan contoh nilai 85 untuk siswa4–siswa5. Akun: `admin@gmail.com` / `admin` / `admin123`; `guru@gmail.com` / `guru1` / `guru123`; `siswa1@gmail.com` sampai `siswa5@gmail.com` / `siswa1` sampai `siswa5` / `siswa123`. Siswa1–siswa3 belum mempunyai jawaban awal sehingga bisa mencoba alur pengisian.
+Jalankan `php artisan db:seed --class=TestingSeeder --no-interaction` untuk dua kelompok, empat LKPD, contoh absen, dan nilai Wordwall/LKPD. Seeder tidak lagi membuat contoh materi atau tugas umum. Akun: `admin@gmail.com` / `admin` / `admin123`; `guru@gmail.com` / `guru1` / `guru123`; `siswa1@gmail.com` sampai `siswa5@gmail.com` / `siswa1` sampai `siswa5` / `siswa123`. Siswa1–siswa3 belum mempunyai jawaban awal sehingga bisa mencoba alur pengisian.
 
-Seeder ini mengembalikan kredensial akun demo ketika dijalankan ulang, tetapi tidak menimpa kiriman, nilai, atau data pengguna lain. Transaksi dibatalkan jika identitas bertabrakan dengan akun lain. Data contoh diberi label pengujian dan bukan hasil penelitian. Gunakan seeder ini pada instalasi pengujian; instalasi production tetap dapat memakai AdminSeeder saja. Reset password siswa pada UI admin terisi `siswa123` sebagai nilai awal.
+Seeder ini mengembalikan kredensial akun demo ketika dijalankan ulang, tetapi tidak menimpa kiriman, nilai, atau data pengguna lain. Transaksi dibatalkan jika identitas bertabrakan dengan akun lain. Data contoh diberi label pengujian dan bukan hasil penelitian. Gunakan seeder ini pada instalasi pengujian; instalasi production memakai DatabaseSeeder dalam mode production yang hanya menjalankan FoundationSeeder. Reset password siswa pada UI admin terisi `siswa123` sebagai nilai awal.
 
 ## Konten LKPD utama
 
@@ -54,7 +62,7 @@ Untuk hosting PHP gunakan `composer install --no-dev --optimize-autoloader --no-
 
 Login menerima JSON login (username atau email) dan password. Field email lama tetap diterima untuk kompatibilitas. Username/email dinormalisasi ke huruf kecil.
 
-Registrasi publik hanya membuat **siswa** dengan name, username, password, password_confirmation, class_code dan email opsional. Email siswa boleh null pada registrasi, pembuatan akun, profil dan impor CSV; email guru/admin tetap wajib. Kode kelas 12 karakter diberikan guru/admin. Role dan sekolah dari input tidak dipercaya; sekolah serta keanggotaan diambil dari kelas tujuan. Guru/admin dibuat admin. Kata sandi baru sepanjang 6–12 karakter, termasuk pendaftaran, akun admin/guru/siswa, ganti dan reset password.
+Registrasi publik hanya membuat **siswa** dengan name, username, password, password_confirmation, school_id, dan classroom_id; siswa tidak perlu mengisi email atau kode kelas. `GET /auth/registration-options` hanya menampilkan sekolah dengan kelas yang tidak diarsipkan. Backend memastikan kelas milik sekolah pilihan; role dan school_id akun ditentukan server. Siswa otomatis masuk ke kelompok aktif dengan anggota paling sedikit (maksimum 10); kelompok dibuat bila belum ada. Email guru/admin tetap wajib. Kata sandi baru sepanjang 6–12 karakter.
 
 Login, registrasi dan jawaban latihan dibatasi rate limit. Akun nonaktif ditolak. Guru hanya mendapat kelas penugasannya; siswa hanya data pribadi dan kelompok sendiri. Gambar disimpan privat serta diperiksa izin ketika diunduh.
 
@@ -66,7 +74,7 @@ Daftar aktual:
 
 | Area | Endpoint setelah /api/v1 | Perilaku |
 | --- | --- | --- |
-| Sesi | POST /auth/login, POST /auth/register, POST /auth/logout, GET /me | Sesi cookie, role server |
+| Sesi | POST /auth/login, GET /auth/registration-options, POST /auth/register, POST /auth/logout, GET /me | Sesi cookie, role server; daftar sekolah dan kelas untuk pendaftaran |
 | Kelas/kelompok | GET /classrooms, GET /groups | Scope pengguna; siswa hanya kelompok sendiri |
 | Anggota/kelompok | GET /classrooms/{id}/members, POST /groups | Guru kelas/admin; validasi anggota satu kelas dan satu kelompok |
 | Materi | GET/POST /materials, GET/PUT /materials/{id} | Draf/terbit dan optimistic version |
@@ -137,7 +145,7 @@ Target sementara backend: **https://api2.findmycareer.my.id**. Frontend memakai 
 4. Buat .env dari template. Isi APP_URL, FRONTEND_URL, SANCTUM_STATEFUL_DOMAINS (host frontend tanpa https), DB_*, APP_ENV=production, APP_DEBUG=false, SESSION_SECURE_COOKIE=true. SESSION_DOMAIN=null dipertahankan karena browser menggunakan proxy frontend.
 5. File lokal .env.production sudah disiapkan dengan APP_KEY baru dan tidak masuk paket/Git. Isi kredensial hosting lalu unggah sebagai .env secara privat. Jika membuat environment baru dari template, buat key satu kali melalui php artisan key:generate. Pertahankan key production pada rilis dan migrasi berikutnya.
 6. Jalankan php artisan migrate --force, php artisan config:cache, php artisan route:cache. Pastikan storage dan bootstrap/cache dapat ditulis oleh PHP tanpa permission 777.
-7. Buat admin pertama dengan php artisan db:seed --class=AdminSeeder --force --no-interaction; akses awal admin / admin123. Seeder mempertahankan admin yang sudah ada. Untuk password khusus pada terminal yang mendukung prompt tersembunyi, tersedia php artisan svil:create-admin admin@gmail.com --name=Administrator. Lanjutkan dengan perintah impor LKPD di atas agar konten asli tersedia.
+7. Bootstrap data dasar dengan php artisan db:seed --force --no-interaction ketika APP_ENV=production. FoundationSeeder menyiapkan admin pertama, MIN 2 Garut, kelas demo, akun guru, dan empat LKPD. Password admin yang sudah ada dipertahankan. Jangan jalankan TestingSeeder pada database operasional.
 8. Pada Vercel pilih Root Directory **fe-svill**, framework Next.js, lalu isi **API_BACKEND_URL=https://api2.findmycareer.my.id** pada environment production sebelum build. Jangan memakai prefix NEXT_PUBLIC_ dan jangan menambahkan /api/v1 pada URL backend.
 9. Deploy frontend. Isi URL Vercel final ke FRONTEND_URL dan host-nya ke SANCTUM_STATEFUL_DOMAINS backend, lalu jalankan ulang config:cache. Gunakan HTTPS pada dua layanan.
 10. Periksa /up di backend; dari frontend coba login, muat kelas, logout, lalu buat data aktual dan uji satu siklus siswa–guru–laporan. Backup MySQL dan storage/app/private, kemudian uji restore.

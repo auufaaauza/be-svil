@@ -38,6 +38,7 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->group(function () {
     Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:login');
     Route::post('auth/register', [AuthController::class, 'register'])->middleware('throttle:registration');
+    Route::get('auth/registration-options', [AuthController::class, 'registrationOptions'])->middleware('throttle:registration');
     Route::middleware(['auth:sanctum', 'active', 'throttle:api', 'classroom.writable'])->group(function () {
         Route::get('session-bootstrap', [WorkspaceDataController::class, 'session']);
         Route::get('learning-games', [LearningModuleController::class, 'games']);

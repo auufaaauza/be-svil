@@ -14,7 +14,6 @@ class WorkspaceDataController extends Controller
     {
         return response()->json(['data' => [
             'profile' => (new UserResource($request->user()->load('school')))->resolve($request),
-            'materials' => app(MaterialController::class)->index($request)->response()->getData(true),
             'classrooms' => app(ClassroomController::class)->index($request)->response()->getData(true),
             'notes' => app(LearningNoteController::class)->index($request)->getData(true),
         ]])->header('Cache-Control', 'private, no-store');

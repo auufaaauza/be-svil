@@ -7,6 +7,8 @@ use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
 use App\Http\Resources\UserResource;
 use App\Models\Classroom;
+use App\Models\LearningGroup;
+use App\Models\School;
 use App\Models\User;
 use App\Role;
 use Illuminate\Http\JsonResponse;
@@ -33,12 +35,17 @@ class AuthController extends Controller
     public function register(RegisterRequest $request): UserResource
     {
         $user = DB::transaction(function () use ($request) {
-            $classroom = Classroom::whereNull('archived_at')->where('join_code', $request->validated('class_code'))->lockForUpdate()->firstOrFail();
+            $classroom = Classroom::whereNull('archived_at')
+                ->where('school_id', $request->validated('school_id'))
+                ->lockForUpdate()
+                ->findOrFail($request->validated('classroom_id'));
             $user = User::create([
-                ...$request->safe()->only(['name', 'username', 'email', 'password']),
+                ...$request->safe()->only(['name', 'username', 'password']),
+                'email' => null,
                 'role' => Role::Student, 'school_id' => $classroom->school_id, 'is_active' => true,
             ]);
             $classroom->users()->attach($user);
+            $this->assignToLearningGroup($classroom, $user);
 
             return $user;
         });
@@ -46,6 +53,50 @@ class AuthController extends Controller
         $request->session()->regenerate();
 
         return new UserResource($user->load('school'));
+    }
+
+    public function registrationOptions(): JsonResponse
+    {
+        $schools = School::query()
+            ->whereHas('classrooms', fn ($query) => $query->whereNull('archived_at'))
+            ->with(['classrooms' => fn ($query) => $query->whereNull('archived_at')->orderBy('name')->select(['id', 'school_id', 'name', 'academic_year'])])
+            ->orderBy('name')
+            ->get(['id', 'name'])
+            ->map(fn (School $school): array => [
+                'id' => $school->id,
+                'name' => $school->name,
+                'classrooms' => $school->classrooms->map(fn (Classroom $classroom): array => [
+                    'id' => $classroom->id,
+                    'name' => $classroom->name,
+                    'academicYear' => $classroom->academic_year,
+                ])->values(),
+            ])
+            ->values();
+
+        return response()->json(['data' => ['schools' => $schools]]);
+    }
+
+    private function assignToLearningGroup(Classroom $classroom, User $student): void
+    {
+        $group = LearningGroup::query()
+            ->where('classroom_id', $classroom->id)
+            ->whereNull('archived_at')
+            ->withCount('users')
+            ->orderBy('users_count')
+            ->orderBy('id')
+            ->get()
+            ->first(fn (LearningGroup $candidate): bool => $candidate->users_count < 10);
+
+        if (! $group) {
+            $number = 1;
+            do {
+                $name = 'Kelompok '.$number++;
+            } while (LearningGroup::query()->where('classroom_id', $classroom->id)->where('name', $name)->exists());
+
+            $group = LearningGroup::create(['classroom_id' => $classroom->id, 'name' => $name]);
+        }
+
+        $group->users()->syncWithoutDetaching([$student->id]);
     }
 
     public function me(Request $request): JsonResponse

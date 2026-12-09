@@ -16,13 +16,9 @@ class RegisterRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $normalized = [];
-        foreach (['username', 'email', 'class_code'] as $key) {
-            if (is_string($this->input($key))) {
-                $normalized[$key] = $key === 'class_code' ? Str::upper(trim($this->input($key))) : Str::lower(trim($this->input($key)));
-            }
+        if (is_string($this->input('username'))) {
+            $this->merge(['username' => Str::lower(trim($this->input('username')))]);
         }
-        $this->merge($normalized);
     }
 
     public function rules(): array
@@ -30,14 +26,14 @@ class RegisterRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:120'],
             'username' => ['required', 'string', 'min:3', 'max:40', 'regex:/^[a-z0-9][a-z0-9._-]*$/', 'unique:users,username'],
-            'email' => ['nullable', 'email', 'max:255', 'unique:users,email'],
             'password' => [...PasswordPolicy::rules(), 'confirmed'],
-            'class_code' => ['required', 'string', 'size:12', Rule::exists('classrooms', 'join_code')->whereNull('archived_at')],
+            'school_id' => ['required', 'integer', 'exists:schools,id'],
+            'classroom_id' => ['required', 'integer', Rule::exists('classrooms', 'id')->where('school_id', $this->input('school_id'))->whereNull('archived_at')],
         ];
     }
 
     public function messages(): array
     {
-        return ['class_code.exists' => 'Kode kelas tidak ditemukan. Minta kode kepada guru atau admin.', 'username.unique' => 'Username sudah digunakan. Pilih username lain.'];
+        return ['classroom_id.exists' => 'Kelas tidak tersedia pada sekolah yang dipilih.', 'username.unique' => 'Username sudah digunakan. Pilih username lain.'];
     }
 }
