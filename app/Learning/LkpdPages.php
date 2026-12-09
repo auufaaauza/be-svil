@@ -16,11 +16,33 @@ final class LkpdPages
 
     public static function fields(LearningModule $module, ?GroupWork $work, int $classroom): array
     {
+        $fields = $work?->schema_snapshot ?: $module->contentFor($classroom)['fields'];
+
         if ($work?->schema_snapshot) {
-            return $work->schema_snapshot;
+            $currentFields = collect($module->contentFor($classroom)['fields'])->keyBy('key');
+            $submittedPages = array_fill_keys(array_map('intval', array_keys(self::entries($work))), true);
+            $pageSize = self::size($work);
+
+            foreach ($fields as $index => &$field) {
+                if (isset($submittedPages[(int) floor($index / $pageSize)])) {
+                    continue;
+                }
+
+                $current = $currentFields->get($field['key']);
+                if (! $current) {
+                    continue;
+                }
+
+                $field['video_url'] = $current['video_url'] ?? $current['video']['url'] ?? null;
+                $field['video'] = $current['video'] ?? null;
+                $field['image_id'] = $current['image_id'] ?? null;
+                $field['image_alt'] = $current['image_alt'] ?? $current['label'] ?? $field['label'];
+                $field['media_caption'] = $current['media_caption'] ?? null;
+            }
+            unset($field);
         }
 
-        return $module->contentFor($classroom)['fields'];
+        return QuestionMedia::fields($fields, $module->id, $classroom);
     }
 
     public static function entries(GroupWork $work): array

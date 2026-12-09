@@ -22,7 +22,7 @@ final class QuestionMedia
             try {
                 $id = YouTubeVideo::id($url);
             } catch (ValidationException $error) {
-                throw ValidationException::withMessages([$field => 'Gunakan link YouTube HTTPS yang valid, bukan kode HTML embed.']);
+                throw ValidationException::withMessages([$field => 'Tautan YouTube harus menuju satu video (watch, youtu.be, shorts, atau live). Link channel/playlist dan kode HTML embed tidak bisa diputar di section ini.']);
             }
 
             return ['provider' => 'youtube', 'id' => $id, 'url' => 'https://www.youtube.com/watch?v='.$id];
