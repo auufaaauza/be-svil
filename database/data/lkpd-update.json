@@ -291,13 +291,34 @@
   },
   {
     "title": "Maritim Agraris dan Dilema",
-    "description": "Perlu review isi: tabel perbandingan dan kegiatan dilema belum ada dalam PDF sumber.",
-    "instructions": "Awali dengan berdoa dan bersyukur. Baca petunjuk, amati sumber, bagilah tugas secara adil, dan diskusikan dengan saling menghargai. Simpan draf sebelum meninggalkan kegiatan.\nSumber belum memuat tabel perbandingan dan lembar kegiatan dilema yang dirujuk. Lengkapi isi melalui editor sebelum menerbitkan.\nKuis latihan: https://wordwall.net/id/resource/123877007?wwmethod=link",
+    "description": "Membandingkan ciri wilayah maritim dan agraris serta menilai dampak pariwisata secara adil.",
+    "instructions": "Awali dengan berdoa dan bersyukur. Baca petunjuk, amati sumber, dan bagi tugas kelompok secara adil. Gunakan bacaan, video, atau wawancara sederhana untuk mengenali ciri wilayah maritim dan agraris, pekerjaan serta sumber dayanya. Jawab setiap section dengan hasil diskusi. Tutup dengan usulan solusi yang adil, lalu mainkan kuis latihan: https://wordwall.net/id/resource/123877007?wwmethod=link",
     "fields": [
       {
+        "key": "ciri_wilayah",
+        "label": "Apa ciri wilayah maritim dan agraris di Indonesia? Beri contoh pekerjaan masyarakat pada tiap wilayah.",
+        "hint": "Gunakan bacaan, video, atau hasil wawancara sederhana sebagai sumber informasi.",
+        "phase": 1,
+        "source": "LKPD UPDATE"
+      },
+      {
         "key": "perbandingan",
-        "label": "Diskusikan perbedaan karakteristik wilayah maritim dan agraris.",
-        "hint": "Amati petani dan nelayan, baca materi, lalu diskusikan. Guru perlu melengkapi tabel perbandingan dan kegiatan dilema sebelum menerbitkan LKPD ini.",
+        "label": "Bandingkan pekerjaan masyarakat dan sumber daya alam di wilayah maritim dan agraris.",
+        "hint": "Amati kegiatan petani dan nelayan, lalu tuliskan persamaan atau perbedaannya.",
+        "phase": 1,
+        "source": "LKPD UPDATE"
+      },
+      {
+        "key": "dampak_pariwisata",
+        "label": "Apa manfaat dan risiko pembangunan pariwisata bagi kehidupan petani dan nelayan?",
+        "hint": "Pertimbangkan pengaruhnya terhadap pekerjaan, lingkungan, dan sumber penghidupan masyarakat.",
+        "phase": 1,
+        "source": "LKPD UPDATE"
+      },
+      {
+        "key": "solusi_adil",
+        "label": "Usulkan solusi yang adil agar pariwisata bermanfaat bagi masyarakat tanpa mengabaikan lingkungan.",
+        "hint": "Diskusikan dengan empati, rasa syukur, dan cinta tanah air.",
         "phase": 1,
         "source": "LKPD UPDATE"
       }
@@ -305,7 +326,7 @@
     "source_text": "MARITIM AGRARIS DAN DILEMA\n--- HALAMAN 1 ---\nBERANDA\nIDENTITAS\n&TUJUAN\nPETUNJUK &\nPESAN CINTA\nPERBANDINGAN\n&KUIS \nPROFIL\n--- HALAMAN 2 ---\nBERANDA\n--- HALAMAN 3 ---\nSetelah menyelesaikan kegiatan ini, kalian diharapkan mampu:\nSetelah menyelesaikan kegiatan ini, kalian diharapkan mampu:\nMenentukan solusi yang adil serta menunjukkan rasa\nsyukur, empati, dan cinta tanah air.\nA.A.    IDENTITAS KELOMPOKIDENTITAS KELOMPOKA.  IDENTITAS KELOMPOK\nB.B.    TUJUAN PEMBELAJARANTUJUAN PEMBELAJARANB.  TUJUAN PEMBELAJARAN\nMengidentifikasi ciri-ciri wilayah maritim dan agraris di Indonesia.\nMengidentifikasi ciri-ciri wilayah maritim dan agraris di Indonesia.\nMembandingkan pekerjaan dan hasil sumber daya alam\ndari wilayah maritim dan agraris.\nMembandingkan pekerjaan dan hasil sumber daya alam\ndari wilayah maritim dan agraris.\nMengumpulkan informasi dari bacaan, video,\natau wawancara sederhana.\nMengumpulkan informasi dari bacaan, video,\natau wawancara sederhana.\nMenganalisis manfaat dan risiko pembangunan pariwisata\nterhadap kehidupan petani dan nelayan.\nNama Kelompok\nNama Kelompok\n............................................................\n1.\n2.\n............................................................\n3.\n............................................................\n4.\n............................................................\nAnggota Kelompok\nAnggota Kelompok\nKelas / Semester\nKelas / Semester\nTanggal\nTanggal\nV / Genap\nV / Genap\nIdentitasIdentitasIdentitas\n............................................................\nIsianIsianIsian\n............................................................\n............................................................\n444\n333\n555\n222\n111\n5.\nBERANDA\n--- HALAMAN 4 ---\nBERANDA\n--- HALAMAN 5 ---\nIndonesia memiliki wilayah laut yang luas dan daratan yang dapat\ndimanfaatkan untuk berbagai kegiatan pertanian. Kondisi geografis tersebut\nmemengaruhi pekerjaan masyarakat dan hasil alam yang dihasilkan.\nAmati gambar kegiatan petani dan nelayan yang ditunjukkan guru.\nBacalah materi tentang negara maritim dan agraris.\nDiskusikan perbedaan karakteristik kedua wilayah.\nLengkapi tabel berdasarkan hasil pengamatan dan bacaan.\nD. PERBANDINGAN MARITIM DAN AGRARIS\nSintaks Value Inquiry: Fase 1 dan 2 — Orientasi Nilai serta Eksplorasi dan Inkuri Nilai\nKegiatan: Ayo, Kenali Kekayaan Darat dan Laut Indonesia!\nLangkah Kegiatan:\n1.\n2.\n3.\n4.\nKUIS\nBERANDA\nhttps://wordwall.net/id/resource/123877007?wwmethod=link",
     "source_document": "LKPD UPDATE/MARITIM AGRARIS & DILEMA .pdf",
     "source_pdf_sha256": "23fdeb62450cc9dad2c7caee7262dda129369d56d4b9f3cea3842f1dff95852f",
-    "status": "draft"
+    "status": "published"
   },
   {
     "title": "Rencana Aksi Cinta Indonesia",

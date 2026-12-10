@@ -8,7 +8,6 @@ use App\Models\School;
 use App\Models\User;
 use App\Role;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -37,15 +36,6 @@ class FoundationSeeder extends Seeder
             $teacher = $this->teacher($school);
             $classroom->users()->syncWithoutDetaching([$teacher->id]);
 
-            $admin = User::query()->where('role', Role::Admin)->whereNotNull('email')->orderBy('id')->firstOrFail();
-            if (Artisan::call('svil:import-lkpd', ['--by' => $admin->email, '--no-interaction' => true]) !== 0) {
-                throw new RuntimeException('Impor LKPD awal gagal. Data dasar tidak disimpan.');
-            }
-
-            if ($classroom->wasRecentlyCreated) {
-                $classroom->activatePublishedLearningModules();
-            }
-
             if (! $classroom->active_lkpd_id) {
                 $module = LearningModule::query()
                     ->whereNull('classroom_id')
@@ -59,7 +49,7 @@ class FoundationSeeder extends Seeder
             }
         });
 
-        $this->command?->info('Data dasar SVIL siap: admin, sekolah MIN 2 Garut, kelas Kelas V Demo, guru guru1, dan empat LKPD.');
+        $this->command?->info('Data dasar demo siap: admin, sekolah MIN 2 Garut, kelas Kelas V Demo, dan guru guru1. LKPD dapat diimpor terpisah melalui svil:import-lkpd.');
         $this->command?->info('Pada instalasi baru, akun demo: admin/admin123 dan guru1/guru123. Password akun yang sudah ada tidak diubah.');
     }
 
