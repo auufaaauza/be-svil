@@ -124,7 +124,7 @@ class SchoolOperationsController extends Controller
     public function group(Request $r, LearningGroup $group): JsonResponse
     {
         abort_unless($r->user()->canAccessClassroom($group->classroom_id), 403);
-        $data = $r->validate(['version' => ['required', 'integer', 'min:1'], 'name' => ['required', 'string', 'max:80', Rule::unique('learning_groups')->where('classroom_id', $group->classroom_id)->ignore($group->id)], 'archived' => ['sometimes', 'boolean'], 'student_ids' => ['present', 'array', Rule::when(! $r->boolean('archived'), 'min:1'), 'max:10'], 'student_ids.*' => ['integer', 'distinct', Rule::exists('classroom_user', 'user_id')->where('classroom_id', $group->classroom_id)->where('is_active', true), Rule::exists('users', 'id')->where('role', 'student')->where('is_active', true)]]);
+        $data = $r->validate(['version' => ['required', 'integer', 'min:1'], 'name' => ['required', 'string', 'max:80', Rule::unique('learning_groups')->where('classroom_id', $group->classroom_id)->ignore($group->id)], 'archived' => ['sometimes', 'boolean'], 'student_ids' => ['present', 'array', 'max:10'], 'student_ids.*' => ['integer', 'distinct', Rule::exists('classroom_user', 'user_id')->where('classroom_id', $group->classroom_id)->where('is_active', true), Rule::exists('users', 'id')->where('role', 'student')->where('is_active', true)]]);
         $saved = DB::transaction(function () use ($r, $group, $data) {
             Classroom::whereKey($group->classroom_id)->lockForUpdate()->firstOrFail();
             $g = LearningGroup::whereKey($group->id)->lockForUpdate()->firstOrFail();
