@@ -131,6 +131,9 @@ class SchoolOperationsController extends Controller
             abort_if($g->version !== $data['version'], 409, 'Kelompok berubah. Muat ulang.');
             $before = $g->users()->pluck('users.id')->all();
             $changed = array_unique([...array_diff($before, $data['student_ids']), ...array_diff($data['student_ids'], $before)]);
+            foreach (array_diff($data['student_ids'], $before) as $studentId) {
+                abort_if($g->works()->whereNotNull('member_ids')->whereJsonDoesntContain('member_ids', (int) $studentId)->exists(), 422, 'Kelompok ini memiliki jawaban LKPD dengan anggota terkunci. Buat kelompok baru untuk siswa tersebut.');
+            }
             $this->protectResearch($changed);
             $other = LearningGroup::where('classroom_id', $g->classroom_id)->whereKeyNot($g->id)->whereHas('users', fn ($q) => $q->whereIn('users.id', $data['student_ids']))->exists();
             abort_if($other, 422, 'Anggota masih aktif di kelompok lain. Keluarkan melalui pengaturan kelompok asal dahulu.');

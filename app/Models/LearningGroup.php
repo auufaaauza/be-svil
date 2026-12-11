@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class LearningGroup extends Model
 {
@@ -27,6 +28,11 @@ class LearningGroup extends Model
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class)->wherePivot('is_active', true)->withPivot('is_active')->withTimestamps();
+    }
+
+    public function works(): HasMany
+    {
+        return $this->hasMany(GroupWork::class, 'learning_group_id');
     }
 
     public function canView(User $user): bool

@@ -81,6 +81,11 @@ class AuthController extends Controller
         $group = LearningGroup::query()
             ->where('classroom_id', $classroom->id)
             ->whereNull('archived_at')
+            // Group work freezes its member_ids. Keep a new student out of groups
+            // whose saved LKPD work would deny that student access.
+            ->whereDoesntHave('works', fn ($query) => $query
+                ->whereNotNull('member_ids')
+                ->whereJsonDoesntContain('member_ids', $student->id))
             ->withCount('users')
             ->orderBy('users_count')
             ->orderBy('id')

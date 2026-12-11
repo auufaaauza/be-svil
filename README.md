@@ -62,7 +62,7 @@ Untuk hosting PHP gunakan `composer install --no-dev --optimize-autoloader --no-
 
 Login menerima JSON login (username atau email) dan password. Field email lama tetap diterima untuk kompatibilitas. Username/email dinormalisasi ke huruf kecil.
 
-Registrasi publik hanya membuat **siswa** dengan name, username, password, password_confirmation, school_id, dan classroom_id; siswa tidak perlu mengisi email atau kode kelas. `GET /auth/registration-options` hanya menampilkan sekolah dengan kelas yang tidak diarsipkan. Backend memastikan kelas milik sekolah pilihan; role dan school_id akun ditentukan server. Siswa otomatis masuk ke kelompok aktif dengan anggota paling sedikit (maksimum 10); kelompok dibuat bila belum ada. Email guru/admin tetap wajib. Kata sandi baru sepanjang 6–12 karakter.
+Registrasi publik hanya membuat **siswa** dengan name, username, password, password_confirmation, school_id, dan classroom_id; siswa tidak perlu mengisi email atau kode kelas. `GET /auth/registration-options` hanya menampilkan sekolah dengan kelas yang tidak diarsipkan. Backend memastikan kelas milik sekolah pilihan; role dan school_id akun ditentukan server. Siswa otomatis masuk ke kelompok aktif paling sedikit anggotanya (maksimum 10) yang tidak memiliki LKPD dengan daftar anggota terkunci yang mengecualikan siswa itu; kelompok baru dibuat bila perlu. Perubahan kelompok juga menolak penambahan anggota ke jawaban LKPD yang sudah mengunci daftar anggota. Email guru/admin tetap wajib. Kata sandi baru sepanjang 6–12 karakter.
 
 Login, registrasi dan jawaban latihan dibatasi rate limit. Akun nonaktif ditolak. Guru hanya mendapat kelas penugasannya; siswa hanya data pribadi dan kelompok sendiri. Gambar disimpan privat serta diperiksa izin ketika diunduh.
 
